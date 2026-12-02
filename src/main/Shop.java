@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 import dao.Dao;
-import dao.DaoImplFile;
+import dao.DaoImplJDBC;
 
 public class Shop {
 	private Amount cash = new Amount(100.00);
@@ -29,72 +29,56 @@ public class Shop {
 //	private Sale[] sales;
 	private ArrayList<Sale> sales;
 	private int numberSales;
-	private DaoImplFile dao;
+	private DaoImplJDBC dao;
 
 	final static double TAX_RATE = 1.04;
 
 	public Shop() {
-		inventory = new ArrayList<Product>();
-		sales = new ArrayList<Sale>();
-		dao = new DaoImplFile();
-		
+	    inventory = new ArrayList<Product>();
+	    sales = new ArrayList<Sale>();
+
+	    // DB connection and table/insert creation(if not exists)
+	    dao = new DaoImplJDBC();
+	    dao.connect();
+	    dao.createDatabaseTables();
 	}
-	
 	
 
 	public Amount getCash() {
 		return cash;
 	}
 
-
-
 	public void setCash(Amount cash) {
 		this.cash = cash;
 	}
-
-
 
 	public ArrayList<Product> getInventory() {
 		return inventory;
 	}
 
-
-
 	public void setInventory(ArrayList<Product> inventory) {
 		this.inventory = inventory;
 	}
-
-
 
 	public int getNumberProducts() {
 		return numberProducts;
 	}
 
-
-
 	public void setNumberProducts(int numberProducts) {
 		this.numberProducts = numberProducts;
 	}
-
-
 
 	public ArrayList<Sale> getSales() {
 		return sales;
 	}
 
-
-
 	public void setSales(ArrayList<Sale> sales) {
 		this.sales = sales;
 	}
 
-
-
 	public int getNumberSales() {
 		return numberSales;
 	}
-
-
 
 	public void setNumberSales(int numberSales) {
 		this.numberSales = numberSales;
@@ -222,6 +206,7 @@ public class Shop {
 	 */
 	private void readInventory() {	
 		inventory = dao.getInventory();
+		numberProducts = inventory.size();
 	/*
 		for(Product inv: inventory) {
 			System.out.println(inv.toString());
@@ -272,10 +257,14 @@ public class Shop {
 		if (product != null) {
 			// remove it
 			if (inventory.remove(product)) {
-				System.out.println("El producto " + name + " ha sido eliminado");
+
+			    deleteProduct(product.getId());
+			    numberProducts--;
+
+			    System.out.println("El producto " + name + " ha sido eliminado");
 
 			} else {
-				System.out.println("No se ha encontrado el producto con nombre " + name);
+			    System.out.println("No se ha encontrado el producto con nombre " + name);
 			}
 		} else {
 			System.out.println("No se ha encontrado el producto con nombre " + name);
@@ -297,6 +286,10 @@ public class Shop {
 			int stock = scanner.nextInt();
 			// update stock product
 			product.setStock(product.getStock() + stock);
+			
+			//update DB :)
+			updateProduct(product);
+			
 			System.out.println("El stock del producto " + name + " ha sido actualizado a " + product.getStock());
 
 		} else {
@@ -489,14 +482,36 @@ public class Shop {
 	 * 
 	 * @param product
 	 */
+
 	public void addProduct(Product product) {
-		if (isInventoryFull()) {
-			System.out.println("No se pueden añadir más productos, se ha alcanzado el máximo de " + inventory.size());
-			return;
-		}
-		inventory.add(product);
-		numberProducts++;
+	
+	    if (isInventoryFull()) {
+	        System.out.println("No se pueden añadir más productos, se ha alcanzado el máximo de " + inventory.size());
+	        return;
+	    }
+	
+	    // Insert product into database
+	    dao.addProduct(product);
+	
+	    // Add product to inventory
+	    inventory.add(product);
+	    numberProducts++;
 	}
+	
+	public void updateProduct(Product product) {
+
+	    // Update product in database
+	    dao.updateProduct(product);
+
+	}
+	
+	public void deleteProduct(int productId) {
+
+	    // Delete product from database
+	    dao.deleteProduct(productId);
+
+	}
+
 	
 	public boolean writeInventory() {
 		boolean write = dao.writeInventory(inventory);
