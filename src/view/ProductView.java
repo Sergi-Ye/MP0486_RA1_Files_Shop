@@ -205,6 +205,10 @@ public class ProductView extends JDialog implements ActionListener{
 					
 				} else {					
 					shop.getInventory().remove(product);
+					
+				    // Delete product from database
+				    shop.deleteProduct(product.getId());
+					
 					JOptionPane.showMessageDialog(null, "Producto eliminado", "Information",
 							JOptionPane.INFORMATION_MESSAGE);
 					// release current screen
