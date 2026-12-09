@@ -118,7 +118,7 @@ public class DaoImplJDBC implements Dao {
 	}
 	
 
-
+//Get
 	@Override
 	public ArrayList<Product> getInventory() {
 	
@@ -198,6 +198,7 @@ public class DaoImplJDBC implements Dao {
 	}
 
 
+//Add
 	@Override
 	public void addProduct(Product product) {
 	
@@ -234,6 +235,7 @@ public class DaoImplJDBC implements Dao {
 	    }
 	}
 
+//Update
 	@Override
 	public void updateProduct(Product product) {
 	
@@ -266,6 +268,8 @@ public class DaoImplJDBC implements Dao {
 	    }
 	}
 
+	
+//Delete
 	@Override
 	public void deleteProduct(int productId) {
 	

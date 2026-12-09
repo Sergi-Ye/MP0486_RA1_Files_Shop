@@ -510,6 +510,8 @@ public class Shop {
 	    // Delete product from database
 	    dao.deleteProduct(productId);
 
+	    // Update number of products
+	    numberProducts--;
 	}
 
 	
